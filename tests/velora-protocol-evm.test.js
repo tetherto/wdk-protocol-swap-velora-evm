@@ -779,4 +779,47 @@ describe('VeloraSwapProtocolEvm', () => {
       })
     })
   })
+
+  describe('with an ethers provider already built by the wallet manager', () => {
+    // Since @tetherto/wdk-wallet-evm 1.0.0-beta.19, WalletManagerEvm builds one ethers provider and
+    // passes it to all its accounts through 'account._config.provider'.
+    let sharedProvider
+
+    beforeEach(() => {
+      getRateMock.mockReset().mockResolvedValue(DUMMY_PRICE_ROUTE)
+
+      buildTxMock.mockReset().mockResolvedValue(DUMMY_SWAP_TRANSACTION)
+
+      sharedProvider = { getNetwork: jest.fn().mockResolvedValue({ chainId: 1n }) }
+
+      account = new WalletAccountEvm(SEED, "0'/0/0", {
+        provider: 'https://mock-rpc-url.com'
+      })
+
+      account._config = { ...account._config, provider: sharedProvider }
+
+      account.getAddress = jest.fn().mockResolvedValue(USER_ADDRESS)
+
+      account.quoteSendTransaction = jest.fn()
+        .mockResolvedValueOnce({ fee: 12_345n })
+    })
+
+    test('should reuse the provider and quote a swap operation', async () => {
+      protocol = new VeloraProtocolEvm(account)
+
+      const result = await protocol.quoteSwap({
+        tokenIn: TOKEN_IN,
+        tokenOut: TOKEN_OUT,
+        tokenOutAmount: 100_000
+      })
+
+      expect(sharedProvider.getNetwork).toHaveBeenCalled()
+
+      expect(result).toEqual({
+        fee: 12_345n,
+        tokenInAmount: 100n,
+        tokenOutAmount: 100_000n
+      })
+    })
+  })
 })
