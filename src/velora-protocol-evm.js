@@ -93,10 +93,14 @@ export default class VeloraProtocolEvm extends SwapProtocol {
     if (account._config.provider) {
       const { provider } = account._config
 
+      // Since @tetherto/wdk-wallet-evm 1.0.0-beta.19, the wallet manager passes its accounts an
+      // already-built ethers provider, which can't be wrapped in a BrowserProvider: reuse it as is.
       /** @private */
       this._provider = typeof provider === 'string'
         ? new JsonRpcProvider(provider)
-        : new BrowserProvider(provider)
+        : typeof provider.getNetwork === 'function'
+          ? provider
+          : new BrowserProvider(provider)
     }
   }
 
