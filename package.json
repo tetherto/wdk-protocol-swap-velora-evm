@@ -27,9 +27,9 @@
     "test:coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
   "dependencies": {
-    "@tetherto/wdk-wallet": "1.0.0-beta.17",
-    "@tetherto/wdk-wallet-evm": "1.0.0-beta.18",
-    "@tetherto/wdk-wallet-evm-erc-4337": "1.0.0-beta.20",
+    "@tetherto/wdk-wallet": "1.0.0-beta.28",
+    "@tetherto/wdk-wallet-evm": "1.0.0-beta.29",
+    "@tetherto/wdk-wallet-evm-erc-4337": "1.0.0-beta.29",
     "@velora-dex/sdk": "9.0.0",
     "bare-wdk-runtime": "^3.0.2",
     "ethers": "6.17.0"
